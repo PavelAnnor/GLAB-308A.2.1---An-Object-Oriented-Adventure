@@ -57,15 +57,17 @@ class Spell {
 
 
 
-  constructor(role) {
-    let index = Adventurer.ROLES.indexOf(role);
-    this = Spell.SPELLS[index].name;
+  constructor(owner) {
+    let index = Adventurer.ROLES.indexOf(owner.role);
+    console.log(index)
+    this.name = Spell.SPELLS[index].name;
     this.skill = Spell.SPELLS[index].skill;
+    this.owner = owner
   }
 
   //skill does 5 damage
   static KNIFE_THROW(target) {
-    console.log(this.owner.name + `cocks his arm back and performs KNIFE THROW!`)
+    console.log(this.owner.name + ` cocks his arm back and performs KNIFE THROW!`)
     console.log(`A single knife is thrown! Not very fast... but it hits its mark for meager damage. 5 damage.`);
     target.decHealth(5);
   }
@@ -90,9 +92,9 @@ class Spell {
   }
 
   //heals
-  static DIVINE_HEAL(target) {
+  static DIVINE_HEAL(target=this) {
     console.log(  `${this.owner.name} raises their staff and casts DIVINE HEAL. A brillant glow engulfs the area! Healed by 20%`);
-    this.owner.incHealth(Math.floor(0.2*this.owner.health));
+    target.incHealth(20);
   }
 
   //generate random about of arrows, hitting for 2 damage each
@@ -130,7 +132,7 @@ class Spell {
   }
 
   //raises powermukltiply for increased damage on rolls for duels
-  static WARRIORS_RESOLVE(healded) {
+  static WARRIORS_RESOLVE(target) {
     console.log(`${this.owner.name} evokes WARRIOR"S RESOLVE!`)
     this.owner.powerMultiplier +=0.2
     console.log(`They focus and concentrate their power! Damage up! Power multiplier now ${this.owner.powerMultiplier}`);  
@@ -173,12 +175,10 @@ class Adventurer extends Character {
      //if role isnt given or valid, default to dregde
     if (!Adventurer.ROLES.includes(role)) {
       this.role = Adventurer.ROLES[0];
-      this.spell = Spell.SPELLS[0];
-      this.spells.owner = this
+      this.spell = new Spell(this)
     } else {
       this.role = role;
-      this.spell = Spell.SPELLS[Adventurer.ROLES.indexOf(this.role)];
-      this.spell.owner = this;
+      this.spell = new Spell(this);
     }
     this.#mana = 100;
     this.inventory.push("Bedroll", "Gold Coins(x50)"); // Every adventurer starts with a bed and 50 gold coins.
@@ -309,8 +309,113 @@ const alex = new Adventurer("Alexander", "Warlock");
 
 const testDummy = new Adventurer("Dummy", "Dredge")
 
-
+console.log("\nTesting Dredge Skill:")
 timothy.spell.skill(testDummy)
+console.log("Attacker health:")
+console.log(timothy.health)
+
+console.log("Test dummy Health");
+console.log(testDummy.health)
+testDummy.incHealth(100)
+
+console.log("\nTesting Assassin Skill:");
+jade.spell.skill(testDummy)
+console.log("Attacker health:");
+console.log(jade.health);
+
+console.log("Test dummy Health");
+console.log(testDummy.health);
+testDummy.incHealth(100);
+
+
+console.log("\nTesting Healer Skill:");
+testDummy.decHealth(90)
+console.log(`Testing target heal: ${testDummy.name} starts at ${testDummy.health}`)
+renalla.spell.skill(testDummy);
+console.log(`Health after heal ${testDummy.health}`);
+console.log("test self heal later")
+testDummy.incHealth(100);
+
+
+
+console.log("\nTesting Archer Skill:");
+maise.spell.skill(testDummy);
+console.log("Attacker health:");
+console.log(maise.health);
+
+console.log("Test dummy Health");
+console.log(testDummy.health);
+testDummy.incHealth(100);
+
+
+
+
+console.log("\nTesting Crusader Skill:");
+gideon.spell.skill(testDummy);
+console.log("Attacker health:");
+console.log(gideon.health);
+
+console.log("Test dummy Health");
+console.log(testDummy.health);
+testDummy.incHealth(100);
+
+
+console.log("\nTesting Necromancer Skill:");
+console.log("Attacker health before life drain:");
+
+//set their healths for testing
+qyburn.decHealth(50)
+testDummy.incHealth(100);
+console.log(qyburn.health);
+console.log("Test dummy Health before life drain");
+console.log(testDummy.health);
+
+qyburn.spell.skill(testDummy);
+
+console.log("Attacker health after life drain:");
+console.log(qyburn.health);
+console.log("Test dummy Health after life drain");
+console.log(testDummy.health);
+
+
+
+console.log("\nTesting Warrior Skill:");
+console.log("work on increased damage stuff ltr");
+console.log(`Powermult before skill:`)
+console.log(harold.powerMultiplier);
+harold.spell.skill(testDummy);
+console.log("New power powerMult:");
+console.log(harold.powerMultiplier);
+testDummy.incHealth(100);
+
+
+
+console.log("\nTesting Warlock Skill:");
+console.log("Attacker health and mana before skill");
+alex.decHealth(30)
+alex.decMana(30)
+console.log(alex.health, alex.mana);
+
+console.log("Test Dummy health and mana before skill");
+testDummy.decHealth(30);
+testDummy.decMana(30);
+console.log(testDummy.health, testDummy.mana);
+
+alex.spell.skill(testDummy)
+
+console.log("Attacker health and mana after skill");
+console.log(alex.health, alex.mana);
+console.log("Test Dummy health and mana after skill");
+console.log(testDummy.health, testDummy.mana);
+
+
+
+
+
+
+
+
+
 
 
 
