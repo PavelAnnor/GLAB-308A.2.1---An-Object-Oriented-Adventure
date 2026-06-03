@@ -271,6 +271,9 @@ Alex.duel(Seproth)
 // Part 5: Gather your Party
 
 
+//part 7 in other js file
+
+
 
 
 
