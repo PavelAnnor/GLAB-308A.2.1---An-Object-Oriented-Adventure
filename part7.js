@@ -11,12 +11,12 @@ class Character {
     this.#health = Character.MAX_HEALTH;
     this.inventory = [];
     this.companion = null;
-    this.powerMultiplier = 1; //added multiplier for rolls
+    this.powerMultiplier = 1; //added multiplier for damage on attacks
   }
 
   //roll method for actions
   roll() {
-    const result = Math.floor((Math.random() * 20 + 1) * this.powerMultiplier); //chaged it to modififer multiples by a number rather than adds
+    const result = Math.floor((Math.random() * 20 + 1) ); 
     console.log(`${this.name} rolled a ${result}.`);
     return result;
   }
@@ -59,7 +59,7 @@ class Spell {
 
   constructor(owner) {
     let index = Adventurer.ROLES.indexOf(owner.role);
-    console.log(index)
+    
     this.name = Spell.SPELLS[index].name;
     this.skill = Spell.SPELLS[index].skill;
     this.owner = owner
@@ -67,6 +67,10 @@ class Spell {
 
   //skill does 5 damage
   static KNIFE_THROW(target) {
+     if (this.owner.mana < 20) {
+       console.log("No mana to cast a spell!");
+       return;
+     }
     console.log(this.owner.name + ` cocks his arm back and performs KNIFE THROW!`)
     console.log(`A single knife is thrown! Not very fast... but it hits its mark for meager damage. 5 damage.`);
     target.decHealth(5);
@@ -74,6 +78,12 @@ class Spell {
 
   //spell with chance of crit damage
   static SILENT_AMBUSH(target) {
+     if (this.owner.mana < 20) {
+       console.log("No mana to cast a spell!");
+       return;
+     }
+
+  
 
      console.log(`${this.owner.name} prepares SILENT AMBUSH. They step back and dissapears into the shadows...`);
 
@@ -92,13 +102,24 @@ class Spell {
   }
 
   //heals
-  static DIVINE_HEAL(target=this) {
+  static DIVINE_HEAL(target) {
+
+     if (this.owner.mana < 20) {
+       console.log("No mana to cast a spell!");
+       return;
+     }
     console.log(  `${this.owner.name} raises their staff and casts DIVINE HEAL. A brillant glow engulfs the area! Healed by 20%`);
     target.incHealth(20);
+    this.owner.decMana(20)
   }
 
   //generate random about of arrows, hitting for 2 damage each
   static GREAT_ARROW_ASSAULT(target) {
+
+     if (this.owner.mana < 20) {
+       console.log("No mana to cast a spell!");
+       return;
+     }
     console.log(`${this.owner.name} loads their cross bow and aims! GREAT ARROW ASSAULT is unleashed!`,);
     let arrows = Spell.generateRandomNumber(8);
     for (let i = 0; i < arrows; i++){
@@ -106,10 +127,16 @@ class Spell {
       target.decHealth(2);   
     } 
     console.log(`${arrows} arrows total fired!`)
+    this.owner.decMana(20);
   }
 
   //hits for 15 damage, 20% chance of missing tho
   static GALLANT_CHARGE(target) {
+
+     if (this.owner.mana < 20) {
+       console.log("No mana to cast a spell!");
+       return;
+     }
     console.log(`${this.owner.name} readies his lance and charges recklessly with all their might! GALLANT CHARGE hurtles towards ${target.name}!`);
     let hitChance = Spell.generateRandomNumber(100);
     if(hitChance>20){
@@ -120,29 +147,48 @@ class Spell {
     console.log(`The lance... misses! ${this.owner.name} slams into a tree and hurts themselves for 5 damage!`);
     this.owner.decHealth(5);
     }
+    this.owner.decMana(20);
     
   }
 
   //draisn 10 life from target heals by 10 
   static LIFE_DRAIN(target) {
+
+     if (this.owner.mana < 20) {
+       console.log("No mana to cast a spell!");
+       return;
+     }
     console.log(`${this.owner.name} rasies his bone staff and casts LIFE DRAIN...`);
     target.decHealth(10)
-    this.owner.incHealth(10)
-    console.log(`They drain lifeforce from ${target.name} and heal by 10 HP. `)
+    this.owner.incHealth(3)
+    console.log(`They drain 10 HP from ${target.name} and heal by 3 HP. `)
+    this.owner.decMana(20);
   }
 
   //raises powermukltiply for increased damage on rolls for duels
   static WARRIORS_RESOLVE(target) {
+
+     if (this.owner.mana < 20) {
+       console.log("No mana to cast a spell!");
+       return;
+     }
     console.log(`${this.owner.name} evokes WARRIOR"S RESOLVE!`)
-    this.owner.powerMultiplier +=0.2
+    this.owner.powerMultiplier *=3
     console.log(`They focus and concentrate their power! Damage up! Power multiplier now ${this.owner.powerMultiplier}`);  
+    this.owner.decMana(20);
   }
 
   //steals mana
   static MIND_CAPTURE(target) {
+
+     if (this.owner.mana < 20) {
+       console.log("No mana to cast a spell!");
+       return;
+     }
      console.log(`${this.owner.name} casts a spirit projection and enters ${target.name}'s mind  with MIND CAPTURE. They lose 30 mana and 5 HP!`);
      target.decHealth(5)
      target.decMana(30)
+     this.owner.decMana(20);
 
   }
 
@@ -187,7 +233,7 @@ class Adventurer extends Character {
     console.log(
       `\n${this.name} the ${this.role} has been summoned!`,
     );
-    this.toString()
+    // this.toString()
   }
 
   get mana() {
@@ -205,13 +251,76 @@ class Adventurer extends Character {
   //to increase health
   incMana(mp) {
     this.#mana += mp;
+    if (this.#mana > 100) this.#mana = 100;
   }
   //to decrease health
   decMana(mp) {
     this.#mana -= mp;
+    if (this.#mana < 0) this.#mana = 0;
   }
 
-  duel(){}
+  duel(adventurer){
+    console.log(`\nA duel between ${this.name} and ${adventurer.name} ensues!`);
+
+    while (this.health > 50 && adventurer.health > 50) {
+      let x = this.roll();
+      let y = adventurer.roll();
+
+      if (x > y) {
+        adventurer.decHealth(1 * this.powerMultiplier);
+        console.log(
+          this.name +
+            ` won this round! ${this.name} hits for ${1 * this.powerMultiplier} damage! `,
+        );
+      } else if (x < y) {
+        this.decHealth(1 * adventurer.powerMultiplier);
+        console.log(
+          adventurer.name +
+            ` won this round! ${adventurer.name} hits for ${1 * adventurer.powerMultiplier} damage!`,
+        );
+      } else {
+        console.log(
+          `The two warriors clashed with equal force! It's a stalemate!`,
+        );
+      }
+      console.log(`${this.name} Health: ${this.health}`);
+      console.log(`${adventurer.name} Health: ${adventurer.health} \n`);
+
+      //spells
+      if (x > 15) {
+        console.log(`${this.name} also releases a spell!`);
+        this.spell.skill(adventurer);
+        console.log(`${this.name} Health: ${this.health} | Mana: ${this.mana}`);
+        console.log(
+          `${adventurer.name} Health: ${adventurer.health} | Mana ${adventurer.mana}\n`,
+        );
+      }
+      if (y > 15) {
+        console.log(`${adventurer.name} also releases a spell!`);
+        adventurer.spell.skill(this);
+        console.log(`${adventurer.name} also releases a spell!`);
+        console.log(`${this.name} Health: ${this.health} | Mana: ${this.mana}`);
+        console.log(
+          `${adventurer.name} Health: ${adventurer.health} | Mana ${adventurer.mana}\n`,
+        );
+      }
+    }
+    //chekcs who wins at the end
+   if (adventurer.health < 50) {
+     console.log(adventurer.name + ` loses, and kneels in defeat....`);
+     console.log(this.name + " stands triumphantly!");
+   } else if(this.health<50){
+     console.log(this.name + " loses, and kneels in defeat....");
+     console.log(adventurer.name + ` stands triumphantly!`);
+   }
+   else if(adventurer.health<50 && this.health<50)
+      console.log("Both adventeruers collapse from exhuastion!")
+
+    this.rest(5);
+    adventurer.rest(5)
+    return 
+  }
+
 
   
 
@@ -306,122 +415,9 @@ const qyburn = new Adventurer("Qyburn", "Necromancer");
 const harold = new Adventurer("Harold", "Warrior");
 const alex = new Adventurer("Alexander", "Warlock");
 
-
-const testDummy = new Adventurer("Dummy", "Dredge")
-
-console.log("\nTesting Dredge Skill:")
-timothy.spell.skill(testDummy)
-console.log("Attacker health:")
-console.log(timothy.health)
-
-console.log("Test dummy Health");
-console.log(testDummy.health)
-testDummy.incHealth(100)
-
-console.log("\nTesting Assassin Skill:");
-jade.spell.skill(testDummy)
-console.log("Attacker health:");
-console.log(jade.health);
-
-console.log("Test dummy Health");
-console.log(testDummy.health);
-testDummy.incHealth(100);
-
-
-console.log("\nTesting Healer Skill:");
-testDummy.decHealth(90)
-console.log(`Testing target heal: ${testDummy.name} starts at ${testDummy.health}`)
-renalla.spell.skill(testDummy);
-console.log(`Health after heal ${testDummy.health}`);
-console.log("test self heal later")
-testDummy.incHealth(100);
-
-
-
-console.log("\nTesting Archer Skill:");
-maise.spell.skill(testDummy);
-console.log("Attacker health:");
-console.log(maise.health);
-
-console.log("Test dummy Health");
-console.log(testDummy.health);
-testDummy.incHealth(100);
-
-
-
-
-console.log("\nTesting Crusader Skill:");
-gideon.spell.skill(testDummy);
-console.log("Attacker health:");
-console.log(gideon.health);
-
-console.log("Test dummy Health");
-console.log(testDummy.health);
-testDummy.incHealth(100);
-
-
-console.log("\nTesting Necromancer Skill:");
-console.log("Attacker health before life drain:");
-
-//set their healths for testing
-qyburn.decHealth(50)
-testDummy.incHealth(100);
-console.log(qyburn.health);
-console.log("Test dummy Health before life drain");
-console.log(testDummy.health);
-
-qyburn.spell.skill(testDummy);
-
-console.log("Attacker health after life drain:");
-console.log(qyburn.health);
-console.log("Test dummy Health after life drain");
-console.log(testDummy.health);
-
-
-
-console.log("\nTesting Warrior Skill:");
-console.log("work on increased damage stuff ltr");
-console.log(`Powermult before skill:`)
-console.log(harold.powerMultiplier);
-harold.spell.skill(testDummy);
-console.log("New power powerMult:");
-console.log(harold.powerMultiplier);
-testDummy.incHealth(100);
-
-
-
-console.log("\nTesting Warlock Skill:");
-console.log("Attacker health and mana before skill");
-alex.decHealth(30)
-alex.decMana(30)
-console.log(alex.health, alex.mana);
-
-console.log("Test Dummy health and mana before skill");
-testDummy.decHealth(30);
-testDummy.decMana(30);
-console.log(testDummy.health, testDummy.mana);
-
-alex.spell.skill(testDummy)
-
-console.log("Attacker health and mana after skill");
-console.log(alex.health, alex.mana);
-console.log("Test Dummy health and mana after skill");
-console.log(testDummy.health, testDummy.mana);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+timothy.duel(jade)
+renalla.duel(maise)
+gideon.duel(qyburn)
+harold.duel(alex)
 
 
