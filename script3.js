@@ -1,5 +1,6 @@
+//Part 1: Humble Beginnings
 const adventurer = {
-  name: "Robin",
+name: "Robin",
   health: 10,
   inventory: ["sword", "potion", "artifact"],
   companion: {

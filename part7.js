@@ -71,9 +71,10 @@ class Spell {
        console.log("No mana to cast a spell!");
        return;
      }
-    console.log(this.owner.name + ` cocks his arm back and performs KNIFE THROW!`)
-    console.log(`A single knife is thrown! Not very fast... but it hits its mark for meager damage. 5 damage.`);
+    console.log(this.owner.name + ` cocks their arm back and performs KNIFE THROW!`)
+    console.log(`A single knife is thrown! Not very fast... but it hits its mark for a meagre 5 damage.`);
     target.decHealth(5);
+    this.owner.decMana(20);
   }
 
   //spell with chance of crit damage
@@ -98,6 +99,8 @@ class Spell {
 
     }
 
+    this.owner.decMana(20);
+
    
   }
 
@@ -108,8 +111,8 @@ class Spell {
        console.log("No mana to cast a spell!");
        return;
      }
-    console.log(  `${this.owner.name} raises their staff and casts DIVINE HEAL. A brillant glow engulfs the area! Healed by 20%`);
-    target.incHealth(20);
+    console.log(  `${this.owner.name} raises their staff and casts DIVINE HEAL. A brillant glow engulfs the area! Healed by 10 hp.`);
+    this.owner.incHealth(10);
     this.owner.decMana(20)
   }
 
@@ -140,7 +143,7 @@ class Spell {
     console.log(`${this.owner.name} readies his lance and charges recklessly with all their might! GALLANT CHARGE hurtles towards ${target.name}!`);
     let hitChance = Spell.generateRandomNumber(100);
     if(hitChance>20){
-      console.log(`The lance finds its mark with a wicked blow! 15 damage dealth`)
+      console.log(`The lance finds its mark with a wicked blow! 15 damage dealt!`)
       target.decHealth(15);
     }
     else{
@@ -283,8 +286,10 @@ class Adventurer extends Character {
           `The two warriors clashed with equal force! It's a stalemate!`,
         );
       }
-      console.log(`${this.name} Health: ${this.health}`);
-      console.log(`${adventurer.name} Health: ${adventurer.health} \n`);
+      console.log(`${this.name} Health: ${this.health} | Mana: ${this.mana}`);
+      console.log(
+        `${adventurer.name} Health: ${adventurer.health} | Mana ${adventurer.mana}\n`,
+      );
 
       //spells
       if (x > 15) {
@@ -298,7 +303,6 @@ class Adventurer extends Character {
       if (y > 15) {
         console.log(`${adventurer.name} also releases a spell!`);
         adventurer.spell.skill(this);
-        console.log(`${adventurer.name} also releases a spell!`);
         console.log(`${this.name} Health: ${this.health} | Mana: ${this.mana}`);
         console.log(
           `${adventurer.name} Health: ${adventurer.health} | Mana ${adventurer.mana}\n`,
@@ -306,14 +310,14 @@ class Adventurer extends Character {
       }
     }
     //chekcs who wins at the end
-   if (adventurer.health < 50) {
+   if (adventurer.health <=50) {
      console.log(adventurer.name + ` loses, and kneels in defeat....`);
      console.log(this.name + " stands triumphantly!");
-   } else if(this.health<50){
+   } else if(this.health<=50){
      console.log(this.name + " loses, and kneels in defeat....");
      console.log(adventurer.name + ` stands triumphantly!`);
    }
-   else if(adventurer.health<50 && this.health<50)
+   else if(adventurer.health<=50 && this.health<=50)
       console.log("Both adventeruers collapse from exhuastion!")
 
     this.rest(5);
